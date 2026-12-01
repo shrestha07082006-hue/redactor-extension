@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Redactor — Chrome Extension</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body class="w-[380px] bg-light-surface-container-low dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+
+  <div id="ext-shell" class="relative w-full max-w-[380px] max-h-[600px] bg-light-surface-container-low dark:bg-dark-surface-container-low overflow-hidden flex flex-col">
+
+    <!-- Extension Header -->
+    <header class="shrink-0 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-b border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-light-primary dark:text-dark-primary text-headline-lg" aria-hidden="true">shield</span>
+        <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Redactor</span>
+      </div>
+
+      <button id="btn-theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="true" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+        <span id="theme-toggle-icon" class="material-symbols-outlined text-title-sm text-light-primary dark:text-dark-primary" aria-hidden="true">dark_mode</span>
+        <span id="theme-toggle-label" data-design-text-token="label-sm" class="font-label text-label-sm">Dark</span>
+      </button>
+    </header>
+
+    <!-- Extension Tab Bar -->
+    <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="shrink-0 bg-light-surface-container-lowest border-b border-light-outline-variant dark:bg-dark-surface-container-lowest dark:border-dark-outline-variant">
+      <div role="tablist" aria-label="Redactor views" class="grid grid-cols-5">
+        <button role="tab" id="tab-home" data-tab-target="home" aria-selected="true" aria-controls="panel-home" tabindex="0" class="py-gutter-sm px-gutter-xs text-center border-b-2 border-light-primary dark:border-dark-primary text-light-primary dark:text-dark-primary hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Home</span>
+        </button>
+        <button role="tab" id="tab-text" data-tab-target="text" aria-selected="false" aria-controls="panel-text" tabindex="-1" class="py-gutter-sm px-gutter-xs text-center border-b-2 border-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Text</span>
+        </button>
+        <button role="tab" id="tab-images" data-tab-target="images" aria-selected="false" aria-controls="panel-images" tabindex="-1" class="py-gutter-sm px-gutter-xs text-center border-b-2 border-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Images</span>
+        </button>
+        <button role="tab" id="tab-audit" data-tab-target="audit" aria-selected="false" aria-controls="panel-audit" tabindex="-1" class="py-gutter-sm px-gutter-xs text-center border-b-2 border-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+          <span id="audit-tab-label" data-design-text-token="label-md" class="font-label text-label-md tabular-nums">Audit (0)</span>
+        </button>
+        <button role="tab" id="tab-settings" data-tab-target="settings" aria-selected="false" aria-controls="panel-settings" tabindex="-1" class="py-gutter-sm px-gutter-xs text-center border-b-2 border-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Settings</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Extension Body -->
+    <main class="flex-1 min-h-0 overflow-y-auto p-gutter-md flex flex-col gap-gutter-md">
+
+      <!-- PANEL 1: HOME -->
+      <section role="tabpanel" id="panel-home" aria-labelledby="tab-home" tabindex="0" class="flex flex-col gap-gutter-sm">
+        <div class="bg-light-primary text-light-on-primary rounded-md p-gutter-md flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 data-design-text-token="title-md" class="font-title text-title-md text-light-on-primary">Protection is on</h1>
+            <p id="home-device-summary" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-primary-container">
+              Scanning runs locally. No network calls.
+            </p>
+          </div>
+          <span class="material-symbols-outlined text-headline-lg text-light-on-primary-container" aria-hidden="true">verified_user</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm items-stretch">
+          <div class="bg-success-container text-on-success-container dark:bg-dark-primary-container dark:text-dark-on-primary-container rounded-md p-gutter-md flex flex-col justify-between gap-gutter-xs h-full">
+            <span id="home-blocked-count" data-design-text-token="display-md-mobile" class="font-display text-display-md-mobile tabular-nums">0</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">items blocked</span>
+          </div>
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface rounded-md p-gutter-md flex flex-col justify-between gap-gutter-xs h-full dark:bg-dark-surface-container-lowest dark:border-dark-outline-variant dark:text-dark-on-surface">
+            <span data-design-text-token="display-md-mobile" class="font-display text-display-md-mobile tabular-nums">0</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">left this device</span>
+          </div>
+        </div>
+
+        <!-- Quick Input Actions: Upload image & Paste from clipboard -->
+        <div class="grid grid-cols-2 gap-gutter-sm items-stretch">
+          <label for="image-upload-input" id="btn-home-upload-image" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md px-gutter-sm py-gutter-sm flex items-center justify-center gap-gutter-xs hover:border-light-primary hover:bg-light-surface-container transition-colors duration-state-change cursor-pointer text-light-on-surface dark:bg-dark-surface-container-lowest dark:border-dark-outline-variant dark:text-dark-on-surface">
+            <span class="material-symbols-outlined text-title-md text-light-primary dark:text-dark-primary shrink-0" aria-hidden="true">upload</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-center">Upload image</span>
+          </label>
+
+          <button id="btn-home-paste-clipboard" type="button" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md px-gutter-sm py-gutter-sm flex items-center justify-center gap-gutter-xs hover:border-light-primary hover:bg-light-surface-container transition-colors duration-state-change cursor-pointer text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:bg-dark-surface-container-lowest dark:border-dark-outline-variant dark:text-dark-on-surface">
+            <span class="material-symbols-outlined text-title-md text-light-primary dark:text-dark-primary shrink-0" aria-hidden="true">content_paste</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-center">Paste from clipboard</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm pt-gutter-xs">
+          <div role="button" tabindex="0" data-jump-tab="text" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-sm flex items-center justify-between gap-gutter-sm hover:border-light-primary hover:bg-light-surface-container transition-colors duration-state-change cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:bg-dark-surface-container-lowest dark:border-dark-outline-variant">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-9 h-9 rounded bg-success-container text-on-success-container dark:bg-dark-primary-container dark:text-dark-on-primary-container inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">document_scanner</span>
+              </span>
+              <div class="flex flex-col">
+                <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">Scan text</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Check a prompt before sending</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-light-outline dark:text-dark-outline" aria-hidden="true">chevron_right</span>
+          </div>
+
+          <div role="button" tabindex="0" data-jump-tab="images" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-sm flex items-center justify-between gap-gutter-sm hover:border-light-primary hover:bg-light-surface-container transition-colors duration-state-change cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:bg-dark-surface-container-lowest dark:border-dark-outline-variant">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-9 h-9 rounded bg-success-container text-on-success-container dark:bg-dark-primary-container dark:text-dark-on-primary-container inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">badge</span>
+              </span>
+              <div class="flex flex-col">
+                <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">Sanitize an image</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">ID cards, screenshots, photos</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-light-outline dark:text-dark-outline" aria-hidden="true">chevron_right</span>
+          </div>
+
+          <div role="button" tabindex="0" data-jump-tab="audit" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-sm flex items-center justify-between gap-gutter-sm hover:border-light-primary hover:bg-light-surface-container transition-colors duration-state-change cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:bg-dark-surface-container-lowest dark:border-dark-outline-variant">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-9 h-9 rounded bg-success-container text-on-success-container dark:bg-dark-primary-container dark:text-dark-on-primary-container inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">receipt_long</span>
+              </span>
+              <div class="flex flex-col">
+                <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">Audit log</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">See what was redacted</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-light-outline dark:text-dark-outline" aria-hidden="true">chevron_right</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 2: TEXT SCANNER -->
+      <section role="tabpanel" id="panel-text" aria-labelledby="tab-text" tabindex="0" class="hidden flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Text scanner</h2>
+          <div class="flex items-center gap-gutter-xs shrink-0">
+            <span id="text-status-pill" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container dark:bg-dark-primary-container dark:text-dark-on-primary-container">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">No PII found</span>
+            </span>
+            <button id="btn-text-clear" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:border-light-primary hover:bg-light-surface-container transition-colors duration-state-change dark:bg-dark-surface-container-lowest dark:border-dark-outline-variant dark:text-dark-on-surface">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Clear</span>
+            </button>
+          </div>
+        </div>
+
+        <p id="text-clipboard-warning" class="hidden px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-body text-body-sm">
+          Clipboard guard: sensitive key or token detected in pasted text.
+        </p>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <label for="ext-text-input" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Paste or type text</label>
+            <button id="btn-text-paste-clipboard" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:border-light-primary hover:bg-light-surface-container transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:bg-dark-surface-container-lowest dark:border-dark-outline-variant dark:text-dark-on-surface">
+              <span class="material-symbols-outlined text-title-sm text-light-primary dark:text-dark-primary" aria-hidden="true">content_paste</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Paste from clipboard</span>
+            </button>
+          </div>
+          <textarea id="ext-text-input" rows="4" placeholder="Paste or type text here..." class="w-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary resize-none dark:bg-dark-surface-container-lowest dark:border-dark-outline-variant dark:text-dark-on-surface"></textarea>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Hide in text</span>
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md divide-y divide-light-outline-variant dark:bg-dark-surface-container-lowest dark:border-dark-outline-variant dark:divide-dark-outline-variant">
+            <label class="px-gutter-sm py-gutter-xs flex items-center justify-between gap-gutter-sm cursor-pointer">
+              <span class="flex items-center gap-gutter-sm">
+                <input type="checkbox" checked data-text-rule="id" class="rounded border-light-outline text-light-primary focus:ring-light-primary">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">ID &amp; documents</span>
+              </span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline dark:text-dark-outline">ID no, DOB · Verhoeff</span>
+            </label>
+            <label class="px-gutter-sm py-gutter-xs flex items-center justify-between gap-gutter-sm cursor-pointer">
+              <span class="flex items-center gap-gutter-sm">
+                <input type="checkbox" checked data-text-rule="credentials" class="rounded border-light-outline text-light-primary focus:ring-light-primary">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">Credentials &amp; cards</span>
+              </span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline dark:text-dark-outline">Cards, logins · Luhn</span>
+            </label>
+            <label class="px-gutter-sm py-gutter-xs flex items-center justify-between gap-gutter-sm cursor-pointer">
+              <span class="flex items-center gap-gutter-sm">
+                <input type="checkbox" checked data-text-rule="contact" class="rounded border-light-outline text-light-primary focus:ring-light-primary">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">Contact details</span>
+              </span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline dark:text-dark-outline">Name, email · Label + NER</span>
+            </label>
+            <label class="px-gutter-sm py-gutter-xs flex items-center justify-between gap-gutter-sm cursor-pointer">
+              <span class="flex items-center gap-gutter-sm">
+                <input type="checkbox" checked data-text-rule="api" class="rounded border-light-outline text-light-primary focus:ring-light-primary">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">API keys &amp; tokens</span>
+              </span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline dark:text-dark-outline">Pattern match</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-[1fr_auto] gap-gutter-sm">
+          <button id="btn-ext-sanitize" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">verified_user</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Sanitize &amp; copy</span>
+          </button>
+          <button id="btn-ext-reset" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container transition-colors duration-state-change dark:bg-dark-surface-container-lowest dark:border-dark-outline-variant dark:text-dark-on-surface">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Reset</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- PANEL 3: IMAGE SANITIZER -->
+      <section role="tabpanel" id="panel-images" aria-labelledby="tab-images" tabindex="0" class="hidden flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Image sanitizer</h2>
+          <span id="image-meta-badge" data-design-text-token="label-sm" class="font-label text-label-sm text-light-outline dark:text-dark-outline">EXIF stripped</span>
+        </div>
+
+        <!-- Upload Image Dropzone -->
+        <label for="image-upload-input" class="bg-light-surface-container-lowest border border-dashed border-light-outline rounded-md px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm hover:border-light-primary hover:bg-light-surface-container transition-colors duration-state-change cursor-pointer dark:bg-dark-surface-container-lowest dark:border-dark-outline">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span class="w-8 h-8 rounded bg-success-container text-on-success-container inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-sm" aria-hidden="true">upload_file</span>
+            </span>
+            <div class="flex flex-col min-w-0">
+              <span id="upload-image-title" data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface truncate dark:text-dark-on-surface">Upload image</span>
+              <span id="upload-image-subtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline dark:text-dark-outline">PNG, JPG, WebP · processed locally</span>
+            </div>
+          </div>
+          <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant text-light-on-surface shrink-0 dark:bg-dark-surface-container dark:border-dark-outline-variant dark:text-dark-on-surface">Browse</span>
+          <input id="image-upload-input" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only">
+        </label>
+
+        <!-- Uploaded / Redacted Image Preview -->
+        <div id="uploaded-image-preview" class="hidden bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden dark:bg-dark-surface-container-lowest dark:border-dark-outline-variant">
+          <div class="bg-light-inverse-surface text-light-inverse-on-surface px-gutter-sm py-gutter-xs flex items-center justify-between gap-gutter-sm">
+            <span id="id-card-header-label" data-design-text-token="label-sm" class="font-label text-label-sm tracking-wider truncate">IMAGE PREVIEW</span>
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <button id="btn-toggle-image-view" type="button" class="hidden px-1.5 py-0.5 rounded bg-light-primary text-light-on-primary font-mono text-mono-sm">Redacted</button>
+              <span id="image-engine-status" data-design-text-token="mono-sm" class="font-mono text-mono-sm shrink-0">LOCAL-OCR</span>
+            </div>
+          </div>
+          <div class="p-gutter-sm flex items-center justify-center bg-light-surface-container dark:bg-dark-surface-container">
+            <img id="uploaded-image-img" src="" alt="Uploaded image preview" class="max-h-40 w-auto rounded object-contain">
+          </div>
+          <div id="image-pipeline-note" class="hidden px-gutter-sm py-gutter-xs border-t border-light-outline-variant dark:border-dark-outline-variant font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></div>
+        </div>
+
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md divide-y divide-light-outline-variant dark:bg-dark-surface-container-lowest dark:border-dark-outline-variant dark:divide-dark-outline-variant">
+          <label class="px-gutter-sm py-gutter-xs flex items-center justify-between gap-gutter-sm cursor-pointer">
+            <span class="flex items-center gap-gutter-sm">
+              <input type="checkbox" checked data-id-toggle="face" class="rounded border-light-outline text-light-primary focus:ring-light-primary">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">Face photo</span>
+            </span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline dark:text-dark-outline">BlazeFace · Blur</span>
+          </label>
+          <label class="px-gutter-sm py-gutter-xs flex items-center justify-between gap-gutter-sm cursor-pointer">
+            <span class="flex items-center gap-gutter-sm">
+              <input type="checkbox" checked data-id-toggle="num" class="rounded border-light-outline text-light-primary focus:ring-light-primary">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">ID number</span>
+            </span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline dark:text-dark-outline">OCR + Checksum</span>
+          </label>
+          <label class="px-gutter-sm py-gutter-xs flex items-center justify-between gap-gutter-sm cursor-pointer">
+            <span class="flex items-center gap-gutter-sm">
+              <input type="checkbox" checked data-id-toggle="name" class="rounded border-light-outline text-light-primary focus:ring-light-primary">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">Name</span>
+            </span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline dark:text-dark-outline">Label + NER</span>
+          </label>
+          <label class="px-gutter-sm py-gutter-xs flex items-center justify-between gap-gutter-sm cursor-pointer">
+            <span class="flex items-center gap-gutter-sm">
+              <input type="checkbox" checked data-id-toggle="qr" class="rounded border-light-outline text-light-primary focus:ring-light-primary">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">QR code</span>
+            </span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline dark:text-dark-outline">Personal data</span>
+          </label>
+          <label class="px-gutter-sm py-gutter-xs flex items-center justify-between gap-gutter-sm cursor-pointer">
+            <span class="flex items-center gap-gutter-sm">
+              <input type="checkbox" checked data-id-toggle="dob" class="rounded border-light-outline text-light-primary focus:ring-light-primary">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">Date of birth</span>
+            </span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline dark:text-dark-outline">Optional</span>
+          </label>
+        </div>
+
+        <!-- Blur Face & Details Meter -->
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md px-gutter-sm py-gutter-sm flex flex-col gap-gutter-xs dark:bg-dark-surface-container-lowest dark:border-dark-outline-variant">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <label for="blur-strength-slider" data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">Blur intensity meter</label>
+            <span id="blur-strength-label" data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container dark:bg-dark-primary-container dark:text-dark-on-primary-container tabular-nums">28 px · Strong</span>
+          </div>
+          <input id="blur-strength-slider" type="range" min="8" max="64" step="2" value="28" aria-label="Face and details blur intensity" class="w-full h-2 rounded-lg cursor-pointer accent-light-primary dark:accent-dark-primary">
+          <div class="flex items-center justify-between font-body text-body-sm text-light-outline dark:text-dark-outline">
+            <span>Light (8px)</span>
+            <span>Strong (28px)</span>
+            <span>Max (64px)</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button id="btn-use-sanitized-image" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="flex-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Use sanitized image</span>
+          </button>
+          <button id="btn-download-sanitized-image" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:border-light-primary hover:bg-light-surface-container transition-colors duration-state-change dark:bg-dark-surface-container-lowest dark:border-dark-outline-variant dark:text-dark-on-surface shrink-0">
+            <span class="material-symbols-outlined text-title-sm text-light-primary dark:text-dark-primary" aria-hidden="true">download</span>
+            <span id="download-sanitized-label" data-design-text-token="label-lg" class="font-label text-label-lg">Upload first</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- PANEL 4: AUDIT LOG -->
+      <section role="tabpanel" id="panel-audit" aria-labelledby="tab-audit" tabindex="0" class="hidden flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-xs">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">Redaction history</h2>
+          <div class="flex items-center gap-gutter-xs shrink-0">
+            <button type="button" data-filter="all" class="filter-chip px-gutter-sm py-0.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">All</button>
+            <button type="button" data-filter="prompt" class="filter-chip px-gutter-sm py-0.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-label text-label-sm dark:bg-dark-surface-container-lowest dark:border-dark-outline-variant dark:text-dark-on-surface-variant">Prompts</button>
+            <button type="button" data-filter="image" class="filter-chip px-gutter-sm py-0.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-label text-label-sm dark:bg-dark-surface-container-lowest dark:border-dark-outline-variant dark:text-dark-on-surface-variant">Images</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm items-stretch">
+          <div class="bg-light-primary text-light-on-primary rounded-md p-gutter-sm flex flex-col justify-between gap-gutter-xs h-full">
+            <span id="audit-blocked-count" data-design-text-token="display-md-mobile" class="font-display text-display-md-mobile tabular-nums">0</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-primary-container">items blocked</span>
+          </div>
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface rounded-md p-gutter-sm flex flex-col justify-between gap-gutter-xs h-full dark:bg-dark-surface-container-lowest dark:border-dark-outline-variant dark:text-dark-on-surface">
+            <span data-design-text-token="display-md-mobile" class="font-display text-display-md-mobile tabular-nums">0</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">left this device</span>
+          </div>
+        </div>
+
+        <div id="audit-entries" class="flex flex-col gap-gutter-xs max-h-64 overflow-y-auto">
+          <p id="audit-empty-state" data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md text-center dark:bg-dark-surface-container-lowest dark:border-dark-outline-variant dark:text-dark-outline">
+            No redaction events recorded.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-[1fr_auto] gap-gutter-sm pt-gutter-xs">
+          <button id="btn-export-audit" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container transition-colors duration-state-change dark:bg-dark-surface-container-lowest dark:border-dark-outline-variant dark:text-dark-on-surface">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Export JSON</span>
+          </button>
+          <button id="btn-clear-audit" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container transition-colors duration-state-change dark:bg-dark-surface-container-lowest dark:border-dark-outline-variant dark:text-dark-on-surface">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Clear</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- PANEL 5: SETTINGS -->
+      <section role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" tabindex="0" class="hidden flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Extension settings</h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-outline dark:text-dark-outline">v1.4.2</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <h3 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Detection rules</h3>
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md divide-y divide-light-outline-variant dark:bg-dark-surface-container-lowest dark:border-dark-outline-variant dark:divide-dark-outline-variant">
+            <label class="px-gutter-sm py-gutter-sm flex items-center justify-between gap-gutter-sm cursor-pointer">
+              <div class="flex flex-col">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">Auto-scan prompts</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline dark:text-dark-outline">Intercept before submit on AI chats</span>
+              </div>
+              <input id="setting-auto-scan" type="checkbox" checked class="rounded border-light-outline text-light-primary focus:ring-light-primary">
+            </label>
+
+            <label class="px-gutter-sm py-gutter-sm flex items-center justify-between gap-gutter-sm cursor-pointer">
+              <div class="flex flex-col">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">ID-document mode (strict)</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline dark:text-dark-outline">Blur faces, OCR fields, and FastVLM checks</span>
+              </div>
+              <input id="setting-strict-id" type="checkbox" checked class="rounded border-light-outline text-light-primary focus:ring-light-primary">
+            </label>
+
+            <label class="px-gutter-sm py-gutter-sm flex items-center justify-between gap-gutter-sm cursor-pointer">
+              <div class="flex flex-col">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">Strip image metadata</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline dark:text-dark-outline">Remove EXIF GPS and device tags</span>
+              </div>
+              <input id="setting-strip-metadata" type="checkbox" checked class="rounded border-light-outline text-light-primary focus:ring-light-primary">
+            </label>
+
+            <label class="px-gutter-sm py-gutter-sm flex items-center justify-between gap-gutter-sm cursor-pointer">
+              <div class="flex flex-col">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">Clipboard guard</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline dark:text-dark-outline">Warn on pasted API keys</span>
+              </div>
+              <input id="setting-clipboard-guard" type="checkbox" class="rounded border-light-outline text-light-primary focus:ring-light-primary">
+            </label>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <h3 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Local vault</h3>
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-sm flex items-center justify-between gap-gutter-sm dark:bg-dark-surface-container-lowest dark:border-dark-outline-variant">
+            <div class="flex flex-col">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">Vault retention</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline dark:text-dark-outline">Local storage (clear anytime)</span>
+            </div>
+            <button id="btn-reset-vault" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest text-light-error border border-light-outline-variant hover:bg-light-error-container transition-colors duration-state-change dark:bg-dark-surface-container-lowest dark:border-dark-outline-variant">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Purge vault</span>
+            </button>
+          </div>
+        </div>
+
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline flex items-center gap-gutter-xs dark:text-dark-outline">
+          <span class="material-symbols-outlined text-title-sm text-light-primary dark:text-dark-primary" aria-hidden="true">lock</span>
+          <span>Models and logs stay on this device.</span>
+        </p>
+      </section>
+
+    </main>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
